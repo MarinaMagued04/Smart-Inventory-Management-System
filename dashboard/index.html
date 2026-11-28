@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Inventory dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    tr.low { background: #fde2e2; }
+    #banner { padding: 10px; border-radius: 4px; background: #e6f4ea; }
+    #banner.alert { background: #fde2e2; }
+    form input { padding: 6px; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Inventory dashboard</h1>
+  <div id="banner">Loading...</div>
+
+  <table>
+    <thead><tr><th>Name</th><th>Quantity</th><th>Threshold</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <h3>Add item</h3>
+  <form id="add-form">
+    <input id="name" placeholder="Name" required>
+    <input id="quantity" type="number" min="0" placeholder="Quantity" required>
+    <input id="threshold" type="number" min="0" placeholder="Threshold" required>
+    <button type="submit">Add</button>
+  </form>
+
+  <script>
+    async function refresh() {
+      try {
+        const items = await (await fetch('/api/inventory/items')).json();
+        const alerts = await (await fetch('/api/alerts/alerts')).json();
+        const lowNames = new Set(alerts.map(a => a.name));
+
+        const banner = document.getElementById('banner');
+        if (alerts.length) {
+          banner.className = 'alert';
+          banner.textContent = alerts.length + ' item(s) low on stock: ' + alerts.map(a => a.name).join(', ');
+        } else {
+          banner.className = '';
+          banner.textContent = 'All items are sufficiently stocked.';
+        }
+
+        const tbody = document.getElementById('rows');
+        tbody.textContent = '';
+        for (const item of items) {
+          const tr = document.createElement('tr');
+          if (lowNames.has(item.name)) tr.className = 'low';
+          for (const value of [item.name, item.quantity, item.threshold, lowNames.has(item.name) ? 'LOW' : 'OK']) {
+            const td = document.createElement('td');
+            td.textContent = value;
+            tr.appendChild(td);
+          }
+          const td = document.createElement('td');
+          const btn = document.createElement('button');
+          btn.textContent = 'Update quantity';
+          btn.onclick = async () => {
+            const q = prompt('New quantity for ' + item.name, item.quantity);
+            if (q === null || q === '' || isNaN(q)) return;
+            await fetch('/api/inventory/items/' + item.id, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ quantity: parseInt(q, 10) })
+            });
+            refresh();
+          };
+          td.appendChild(btn);
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        }
+      } catch (e) {
+        document.getElementById('banner').textContent = 'Cannot reach the services: ' + e;
+      }
+    }
+
+    document.getElementById('add-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch('/api/inventory/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('name').value,
+          quantity: parseInt(document.getElementById('quantity').value, 10),
+          threshold: parseInt(document.getElementById('threshold').value, 10)
+        })
+      });
+      e.target.reset();
+      refresh();
+    });
+
+    refresh();
+    setInterval(refresh, 5000);
+  </script>
+</body>
+</html>

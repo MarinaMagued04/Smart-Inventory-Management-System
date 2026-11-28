@@ -33,5 +33,13 @@ services:
     depends_on:
       - inventory
 
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "8080:80"
+    depends_on:
+      - inventory
+      - alerts
+
 volumes:
   pgdata:
