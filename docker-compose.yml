@@ -23,5 +23,15 @@ services:
       db:
         condition: service_healthy
 
+  alerts:
+    build: ./services/alerts
+    environment:
+      INVENTORY_URL: http://inventory:5000
+      CHECK_INTERVAL: "10"
+    ports:
+      - "5001:5001"
+    depends_on:
+      - inventory
+
 volumes:
   pgdata:
