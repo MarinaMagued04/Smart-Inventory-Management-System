@@ -1,0 +1,53 @@
+# Keep exactly 1 replica: the service keeps alert state in memory,
+# so 2 copies would raise every alert twice.
+# Recreate (not RollingUpdate) so an update never runs 2 copies at once.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alerts
+  labels:
+    app: alerts
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: alerts
+  template:
+    metadata:
+      labels:
+        app: alerts
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5001"
+        prometheus.io/path: /metrics
+    spec:
+      containers:
+        - name: alerts
+          image: alerts
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5001
+          env:
+            - name: INVENTORY_URL
+              value: http://inventory:5000
+            - name: CHECK_INTERVAL
+              value: "10"
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
