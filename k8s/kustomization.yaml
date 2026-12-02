@@ -4,7 +4,6 @@ namespace: smart-inventory
 
 resources:
   - namespace.yaml
-  - db/secret.yaml
   - db/service.yaml
   - db/statefulset.yaml
   - inventory/deployment.yaml

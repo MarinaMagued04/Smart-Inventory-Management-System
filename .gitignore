@@ -3,3 +3,15 @@ __pycache__/
 .env
 *.tfstate*
 .terraform/
+
+# Local Ansible inventory
+ansible/inventory.ini
+
+# Kubernetes credentials
+k8s/db/secret.yaml
+
+# Environment files and private credentials
+.env
+.env.*
+*.pem
+*.key

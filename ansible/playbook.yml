@@ -1,0 +1,69 @@
+- name: Build the Kubernetes server and deploy the app
+  hosts: k3s
+  become: true
+  vars:
+    region: eu-north-1
+    ecr: 596440785933.dkr.ecr.eu-north-1.amazonaws.com
+    ns: smart-inventory
+    kc: k3s kubectl
+
+  tasks:
+    - name: Install base packages
+      apt:
+        name: [curl, unzip]
+        state: present
+        update_cache: true
+
+    - name: Install k3s
+      shell: curl -sfL https://get.k3s.io | sh -
+      environment:
+        INSTALL_K3S_EXEC: "--write-kubeconfig-mode 644 --tls-san {{ ansible_host }}"
+      args:
+        creates: /usr/local/bin/k3s
+
+    - name: Wait until the node is Ready
+      command: "{{ kc }} get nodes"
+      register: nodes
+      until: "' Ready' in nodes.stdout"
+      retries: 20
+      delay: 6
+      changed_when: false
+
+    - name: Install AWS CLI
+      command: snap install aws-cli --classic
+      args:
+        creates: /snap/bin/aws
+
+    - name: Create the namespace
+      shell: "{{ kc }} create namespace {{ ns }} --dry-run=client -o yaml | {{ kc }} apply -f -"
+
+    - name: Create the ECR pull secret in the namespace
+      shell: |
+        TOKEN=$(/snap/bin/aws ecr get-login-password --region {{ region }})
+        {{ kc }} create secret docker-registry ecr-secret -n {{ ns }} \
+          --docker-server={{ ecr }} --docker-username=AWS \
+          --docker-password="$TOKEN" --dry-run=client -o yaml | {{ kc }} apply -f -
+      args:
+        executable: /bin/bash
+
+    - name: Make pods in the namespace use that secret
+      command: >
+        {{ kc }} patch serviceaccount default -n {{ ns }}
+        -p '{"imagePullSecrets":[{"name":"ecr-secret"}]}'
+
+    - name: Copy the manifests to the server
+      copy:
+        src: ../k8s/
+        dest: /home/ubuntu/k8s/
+
+    - name: Point the images at ECR
+      shell: |
+        cd /home/ubuntu/k8s
+        for s in inventory alerts dashboard; do
+          sed -i "/- name: $s\$/{n;s#.*#    newName: {{ ecr }}/smart-inventory/$s\n    newTag: v1#}" kustomization.yaml
+        done
+
+    - name: Deploy the app
+      command: "{{ kc }} apply -k /home/ubuntu/k8s"
+      register: deploy
+      changed_when: "'created' in deploy.stdout or 'configured' in deploy.stdout"
