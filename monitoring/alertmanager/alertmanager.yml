@@ -1,0 +1,16 @@
+# Where Prometheus alerts go: a Telegram chat.
+# The bot token is NOT in this file. It is read from a Secret created with kubectl (see README.md).
+route:
+  receiver: telegram
+  group_by: [alertname]
+  group_wait: 10s        # wait a little to group alerts that fire together
+  group_interval: 1m
+  repeat_interval: 1h    # remind every hour while an alert is still firing
+
+receivers:
+  - name: telegram
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager/secrets/bot-token
+        chat_id: 6591817806           # <-- replace with your Telegram chat ID (see README.md)
+        parse_mode: HTML
+        send_resolved: true   # also send a message when the problem is fixed

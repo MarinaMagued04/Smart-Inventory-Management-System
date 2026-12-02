@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Same manifests as k8s/, with images pulled from AWS ECR.
+# On the server, replace ACCOUNT_ID with the real AWS account ID before applying:
+#   sed -i "s/ACCOUNT_ID/$(aws sts get-caller-identity --query Account --output text)/" k8s-aws/kustomization.yaml
+resources:
+  - ../k8s
+
+images:
+  - name: inventory
+    newName: ACCOUNT_ID.dkr.ecr.eu-north-1.amazonaws.com/smart-inventory/inventory
+    newTag: v1
+  - name: alerts
+    newName: ACCOUNT_ID.dkr.ecr.eu-north-1.amazonaws.com/smart-inventory/alerts
+    newTag: v1
+  - name: dashboard
+    newName: ACCOUNT_ID.dkr.ecr.eu-north-1.amazonaws.com/smart-inventory/dashboard
+    newTag: v1

@@ -1,0 +1,14 @@
+# The name "alerts" must match dashboard/nginx.conf.
+apiVersion: v1
+kind: Service
+metadata:
+  name: alerts
+  labels:
+    app: alerts
+spec:
+  selector:
+    app: alerts
+  ports:
+    - name: http
+      port: 5001
+      targetPort: http

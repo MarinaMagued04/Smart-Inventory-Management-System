@@ -1,0 +1,24 @@
+groups:
+  - name: smart-inventory
+    rules:
+      - alert: ServiceDown
+        expr: up{job="kubernetes-pods"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.app }} pod {{ $labels.pod }} is down"
+      - alert: LowStockItems
+        expr: max(low_stock_items) > 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} product(s) below their stock threshold"
+      - alert: HighPodMemory
+        expr: max by (pod) (container_memory_working_set_bytes{namespace="smart-inventory", container=""}) > 200 * 1024 * 1024
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod {{ $labels.pod }} uses more than 200Mi of memory"
