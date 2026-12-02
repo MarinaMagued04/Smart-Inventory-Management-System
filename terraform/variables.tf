@@ -1,6 +1,6 @@
 variable "region" {
   type    = string
-  default = "eu-north-1" # Frankfurt
+  default = "eu-north-1" # Stockholm
 }
 
 variable "project" {
