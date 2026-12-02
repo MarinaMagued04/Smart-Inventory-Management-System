@@ -27,24 +27,24 @@ Businesses often track inventory inefficiently, which leads to stock-outs or ove
 | 2 | Alert service for low stock | Done |
 | 3 | Web dashboard served by Nginx | Done |
 | 4 | Jenkins CI pipeline (build and smoke test) | Done |
-| 5 | Terraform: AWS VPC, EC2, S3, ECR | Planned |
-| 6 | Push images to ECR from Jenkins | Planned |
-| 7 | Kubernetes deployment (scalable services) | Planned |
-| 8 | Ansible server and service configuration | Planned |
-| 9 | Prometheus and Grafana monitoring | Planned |
-| 10 | Final testing, documentation and demo | Planned |
+| 5 | Terraform: AWS VPC, EC2, S3, ECR | Done |
+| 6 | Push images to ECR from Jenkins | Done |
+| 7 | Kubernetes deployment (scalable services) | Done |
+| 8 | Ansible server and service configuration | Done |
+| 9 | Prometheus and Grafana monitoring | Done |
+| 10 | Final testing, documentation and demo | Done |
 
 ## 5. Roles and Responsibilities
 
 | Member | Role | Responsibilities |
 |---|---|---|
 | <Marina Magued> | < Application and Docker> | Inventory, alert and dashboard services, Dockerfiles |
-| <Marina Magued> | < CI/CD> | Jenkins pipeline, Git workflow |
-| <Shahd Ashraf> |  <AWS Prep> |AWS|
+| <Mohamed Ayman> | < CI/CD> | Jenkins pipeline, Git workflow |
+| <Mariem Mohamed> |  <AWS Prep> |AWS|
 | <Mohamed Ahmed Ibrahim Ouda> | < Infrastructure> | Terraform and Ansible on AWS |
 | <Shrouk Gamal> | < Kubernetes > |Kubernetes manifest |
-| <Mariem Mohamed>| <Monitoring> |Prometheus and Grafana |
-| <Mohamed Ayman>|<Presentation>| 
+| <Shahd Ashraf>| <Monitoring> |Prometheus and Grafana |
+ 
 
 ## 6. KPIs
 
