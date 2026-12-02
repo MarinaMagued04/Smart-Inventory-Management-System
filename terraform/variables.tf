@@ -1,3 +1,4 @@
+
 variable "region" {
   type    = string
   default = "eu-north-1" # Stockholm
@@ -5,25 +6,25 @@ variable "region" {
 
 variable "project" {
   type    = string
-  default = "smart-inventory" # prefix for all resource names
+  default = "smart-inventory"
 }
 
 variable "vpc_cidr" {
   type    = string
-  default = "10.0.0.0/16" # private address range of the network
+  default = "10.0.0.0/16"
 }
 
 variable "instance_type" {
   type    = string
-  default = "t3.small" # small size, suited to the Free Plan
+  default = "t3.small"
 }
 
 variable "my_ip_cidr" {
-  type = string # read from terraform.tfvars
+  type = string
 }
 
 variable "public_key_path" {
-  type = string # path to your .pub file
+  type = string
 }
 
 variable "ecr_repos" {

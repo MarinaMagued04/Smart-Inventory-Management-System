@@ -1,8 +1,17 @@
+
+# Python
 __pycache__/
 *.pyc
+
+# Environment files
 .env
+.env.*
+
+# Terraform
 *.tfstate*
+*.tfvars
 .terraform/
+tfplan
 
 # Local Ansible inventory
 ansible/inventory.ini
@@ -10,8 +19,6 @@ ansible/inventory.ini
 # Kubernetes credentials
 k8s/db/secret.yaml
 
-# Environment files and private credentials
-.env
-.env.*
+# Private credentials
 *.pem
 *.key
